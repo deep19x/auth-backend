@@ -2,6 +2,7 @@ const User = require('../models/user');
 const express = require('express');
 const bcrypt = require('bcryptjs')
 const router = express.Router();
+const jwt = require('jsonwebtoken');
 
 router.post('/register', async (req, res) => {
     try {
@@ -44,9 +45,25 @@ router.post('/login', async (req, res) => {
 
         if (!isMatch) {
             res.status(500).json({ message: "Invalid Credentials" });
-        } else {
-            res.status(200).json({ message: "User Login Successful!" });
         }
+
+        const token = jwt.sign(
+            {userId:user._id,email:user.email},
+            process.env.JWT_SECRET,
+            {expiresIn:"1h"}
+        );
+
+        res.cookie('token',token,{
+            httpOnly:true,
+            sameSite:'strict',
+            maxAge: 60*60*1000,
+        })
+
+        res.status(200).json({
+            message:"User Login Successful!",
+        });
+        
+
     } catch (error) {
         res.status(500).json({message:"Server Problem",error:error.message});
     }

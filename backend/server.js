@@ -1,15 +1,19 @@
 require('dotenv').config();
 const express = require('express');
+const cookieParser = require('cookie-parser');
 const app = express();
 const connectDB = require('./config/dbconnect');
 const authRoute = require('./routes/auth')
+const userRoute = require('./routes/user')
 
 connectDB();
 
+app.use(cookieParser());
 app.use(express.json());
 
 
 app.use('/api/auth',authRoute);
+app.use('/api/user',userRoute);
 
 
 app.get('/',(req,res)=>{
