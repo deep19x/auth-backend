@@ -3,6 +3,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs')
 const router = express.Router();
 const jwt = require('jsonwebtoken');
+const authMiddleware = require('../middleware/auth');
 
 router.post('/register', async (req, res) => {
     try {
@@ -68,6 +69,13 @@ router.post('/login', async (req, res) => {
         res.status(500).json({message:"Server Problem",error:error.message});
     }
 
+});
+
+router.get('/me',authMiddleware,(req,res)=>{
+    res.json({
+        message:"Protected route successful",
+        user:req.user
+    })
 });
 
 module.exports = router;
